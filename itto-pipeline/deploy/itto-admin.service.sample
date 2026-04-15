@@ -1,0 +1,27 @@
+# ITTO Admin — systemd サービス設定サンプル
+# /etc/systemd/system/itto-admin.service にコピーして使用
+# systemctl daemon-reload && systemctl enable itto-admin && systemctl start itto-admin
+
+[Unit]
+Description=ITTO Admin FastAPI App
+After=network.target
+
+[Service]
+Type=exec
+User=itto
+Group=itto
+WorkingDirectory=/home/itto/itto-pipeline
+EnvironmentFile=/home/itto/itto-pipeline/.env
+ExecStart=/home/itto/itto-pipeline/.venv/bin/uvicorn admin.main:app \
+    --host 127.0.0.1 \
+    --port 8080 \
+    --workers 2 \
+    --log-level info
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=itto-admin
+
+[Install]
+WantedBy=multi-user.target

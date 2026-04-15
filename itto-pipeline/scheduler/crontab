@@ -1,0 +1,37 @@
+# ITTO Pipeline crontab
+# 설치: crontab -u itto /home/itto/itto-pipeline/scheduler/crontab
+# 테스트: run-parts --test 또는 개별 명령어 수동 실행
+
+SHELL=/bin/bash
+PATH=/home/itto/itto-pipeline/.venv/bin:/usr/bin:/bin
+TZ=Asia/Tokyo
+CD=cd /home/itto/itto-pipeline
+MAILTO=""
+
+# RSS: 1시간마다
+5 * * * *   $CD && python -m collectors.rss_collector >> logs/rss.log 2>&1
+
+# Trends: 6시간마다
+15 */6 * * * $CD && python -m collectors.trends_collector >> logs/trends.log 2>&1
+
+# Yahoo: 매일 09:30 JST
+30 9 * * *  $CD && python -m collectors.yahoo_collector >> logs/yahoo.log 2>&1
+
+# YouTube: 매일 10:00 JST
+0 10 * * *  $CD && python -m collectors.youtube_collector >> logs/youtube.log 2>&1
+
+# Competitor: 매일 11:00 JST
+0 11 * * *  $CD && python -m collectors.competitor_collector >> logs/competitor.log 2>&1
+
+# X / Instagram: 매일 12:00, 20:00 JST
+0 12,20 * * * $CD && python -m collectors.x_collector >> logs/x.log 2>&1
+30 12,20 * * * $CD && python -m collectors.instagram_collector >> logs/ig.log 2>&1
+
+# YouTube quota reset: Google은 PT(UTC-8) 자정 리셋 = JST 16:00
+0 16 * * *  $CD && python scripts/reset_youtube_quotas.py >> logs/quota.log 2>&1
+
+# Health check: 매일 08:00 JST
+0 8 * * *   $CD && python scripts/health_check.py >> logs/health.log 2>&1
+
+# Phase 5: Claude analysis - 매일 14:00 JST
+0 14 * * *  $CD && python -m analyzer.claude_analyzer >> logs/analyzer.log 2>&1

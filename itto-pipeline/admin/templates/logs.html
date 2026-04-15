@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-xl font-bold mb-4">収集ログ</h2>
+
+<form method="get" action="/logs" class="flex gap-3 mb-4 items-end">
+    <div>
+        <label class="block text-xs mb-1">コレクター</label>
+        <input type="text" name="collector" value="{{ collector | e }}" placeholder="rss" class="border rounded px-2 py-1 text-sm w-32">
+    </div>
+    <div>
+        <label class="block text-xs mb-1">状態</label>
+        <select name="status" class="border rounded px-2 py-1 text-sm">
+            <option value="">全て</option>
+            <option value="success" {{ 'selected' if status == 'success' }}>success</option>
+            <option value="failed" {{ 'selected' if status == 'failed' }}>failed</option>
+        </select>
+    </div>
+    <button type="submit" class="bg-gray-600 text-white px-3 py-1 rounded text-sm">絞り込み</button>
+    <a href="/logs/summary" class="text-sm text-indigo-600 hover:underline ml-4">週次サマリー</a>
+</form>
+
+<div class="bg-white rounded shadow overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-gray-500 border-b">
+            <th class="px-3 py-2">コレクター</th>
+            <th class="px-3 py-2">状態</th>
+            <th class="px-3 py-2">保存</th>
+            <th class="px-3 py-2">スキップ</th>
+            <th class="px-3 py-2">所要(秒)</th>
+            <th class="px-3 py-2">開始日時</th>
+            <th class="px-3 py-2">エラー</th>
+        </tr></thead>
+        <tbody>
+        {% for log in logs %}
+        <tr class="border-b last:border-0 {{ 'bg-red-50' if log.status == 'failed' else '' }}">
+            <td class="px-3 py-2">{{ log.collector | e }}</td>
+            <td class="px-3 py-2 {{ 'text-green-600' if log.status == 'success' else 'text-red-500' }}">{{ log.status }}</td>
+            <td class="px-3 py-2">{{ log.records_saved }}</td>
+            <td class="px-3 py-2">{{ log.records_skipped }}</td>
+            <td class="px-3 py-2">{{ log.duration_sec }}</td>
+            <td class="px-3 py-2 text-xs">{{ (log.started_at or '') | e }}</td>
+            <td class="px-3 py-2 text-xs text-red-400">{{ (log.error_message or '') | e | truncate(60) }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

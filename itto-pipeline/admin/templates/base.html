@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITTO Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-indigo-700 text-white px-6 py-3 flex gap-6">
+        <span class="font-bold text-lg">ITTO Admin</span>
+        <a href="/keywords" class="hover:underline">キーワード</a>
+        <a href="/api-keys" class="hover:underline">APIキー</a>
+        <a href="/logs" class="hover:underline">ログ</a>
+        <form method="post" action="/logout" class="ml-auto">
+            <button type="submit" class="hover:underline text-sm">ログアウト</button>
+        </form>
+    </nav>
+    <main class="max-w-5xl mx-auto p-6">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

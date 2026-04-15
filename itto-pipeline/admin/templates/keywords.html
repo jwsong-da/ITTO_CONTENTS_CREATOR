@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-xl font-bold mb-4">キーワード管理</h2>
+
+<!-- 新規追加フォーム -->
+<form method="post" action="/keywords" class="bg-white p-4 rounded shadow mb-6 flex gap-3 items-end">
+    <div>
+        <label class="block text-xs mb-1">グループ</label>
+        <input type="text" name="group_name" required placeholder="korean_lifestyle"
+               class="border rounded px-2 py-1 text-sm w-40">
+    </div>
+    <div>
+        <label class="block text-xs mb-1">キーワード</label>
+        <input type="text" name="keyword" required placeholder="韓国グルメ"
+               class="border rounded px-2 py-1 text-sm w-40">
+    </div>
+    <div>
+        <label class="block text-xs mb-1">優先度</label>
+        <input type="number" name="priority" value="0" class="border rounded px-2 py-1 text-sm w-20">
+    </div>
+    <button type="submit" class="bg-indigo-600 text-white px-4 py-1 rounded text-sm hover:bg-indigo-700">追加</button>
+</form>
+
+<!-- グループ別一覧 -->
+{% for group_name, kws in groups.items() %}
+<div class="bg-white rounded shadow mb-4">
+    <h3 class="font-semibold px-4 py-2 bg-gray-50 border-b text-sm">{{ group_name | e }}</h3>
+    <table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-gray-500 border-b">
+            <th class="px-4 py-2">キーワード</th>
+            <th class="px-4 py-2">優先度</th>
+            <th class="px-4 py-2">状態</th>
+            <th class="px-4 py-2">操作</th>
+        </tr></thead>
+        <tbody>
+        {% for kw in kws %}
+        <tr class="border-b last:border-0">
+            <td class="px-4 py-2">{{ kw.keyword | e }}</td>
+            <td class="px-4 py-2">{{ kw.priority }}</td>
+            <td class="px-4 py-2">
+                <span class="{{ 'text-green-600' if kw.is_active else 'text-gray-400' }}">
+                    {{ '有効' if kw.is_active else '無効' }}
+                </span>
+            </td>
+            <td class="px-4 py-2 flex gap-2">
+                <form method="post" action="/keywords/{{ kw.id }}/toggle">
+                    <button class="text-xs text-blue-600 hover:underline">切替</button>
+                </form>
+                <form method="post" action="/keywords/{{ kw.id }}/delete" onsubmit="return confirm('削除しますか？')">
+                    <button class="text-xs text-red-500 hover:underline">削除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+{% endblock %}
