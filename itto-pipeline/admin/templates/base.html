@@ -7,17 +7,43 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 min-h-screen">
-    <nav class="bg-indigo-700 text-white px-6 py-3 flex gap-6">
+    <nav class="bg-indigo-700 text-white px-6 py-3 flex gap-6 items-center">
         <span class="font-bold text-lg">ITTO Admin</span>
-        <a href="/keywords" class="hover:underline">キーワード</a>
-        <a href="/api-keys" class="hover:underline">APIキー</a>
-        <a href="/logs" class="hover:underline">ログ</a>
-        <form method="post" action="/logout" class="ml-auto">
-            <button type="submit" class="hover:underline text-sm">ログアウト</button>
+        <a href="/keywords" class="hover:underline" data-ja="キーワード" data-ko="키워드">キーワード</a>
+        <a href="/api-keys" class="hover:underline" data-ja="APIキー" data-ko="API 키">APIキー</a>
+        <a href="/logs" class="hover:underline" data-ja="ログ" data-ko="로그">ログ</a>
+        <form method="post" action="/logout" class="ml-auto flex items-center gap-3">
+            <button type="button" onclick="toggleLang()"
+                    class="text-xs bg-indigo-500 hover:bg-indigo-400 px-2 py-1 rounded font-mono"
+                    data-lang-toggle>KO</button>
+            <button type="submit" class="hover:underline text-sm" data-ja="ログアウト" data-ko="로그아웃">ログアウト</button>
         </form>
     </nav>
     <main class="max-w-5xl mx-auto p-6">
         {% block content %}{% endblock %}
     </main>
+
+    <script>
+    const LANG_KEY = 'itto_admin_lang';
+
+    function applyLang(lang) {
+        document.querySelectorAll('[data-ja]').forEach(el => {
+            el.textContent = lang === 'ko' ? (el.dataset.ko || el.dataset.ja) : el.dataset.ja;
+        });
+        document.querySelectorAll('[data-lang-toggle]').forEach(btn => {
+            btn.textContent = lang === 'ko' ? 'JA' : 'KO';
+        });
+        document.documentElement.lang = lang === 'ko' ? 'ko' : 'ja';
+        localStorage.setItem(LANG_KEY, lang);
+    }
+
+    function toggleLang() {
+        applyLang(localStorage.getItem(LANG_KEY) === 'ko' ? 'ja' : 'ko');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        applyLang(localStorage.getItem(LANG_KEY) || 'ja');
+    });
+    </script>
 </body>
 </html>

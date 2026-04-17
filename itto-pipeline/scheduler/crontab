@@ -23,9 +23,11 @@ MAILTO=""
 # Competitor: 매일 11:00 JST
 0 11 * * *  $CD && python -m collectors.competitor_collector >> logs/competitor.log 2>&1
 
-# X / Instagram: 매일 12:00, 20:00 JST
-0 12,20 * * * $CD && python -m collectors.x_collector >> logs/x.log 2>&1
+# X / Instagram / TikTok: 매일 12:00, 20:00 JST
+# X収集停止: X自体がApifyスクレーパーをブロック中 → 実行しても$1.60/回の無駄課金
+# 0 12,20 * * * $CD && python -m collectors.x_collector >> logs/x.log 2>&1
 30 12,20 * * * $CD && python -m collectors.instagram_collector >> logs/ig.log 2>&1
+45 12,20 * * * $CD && python -m collectors.tiktok_collector >> logs/tiktok.log 2>&1
 
 # YouTube quota reset: Google은 PT(UTC-8) 자정 리셋 = JST 16:00
 0 16 * * *  $CD && python scripts/reset_youtube_quotas.py >> logs/quota.log 2>&1

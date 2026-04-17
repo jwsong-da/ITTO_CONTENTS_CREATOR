@@ -39,12 +39,14 @@ def run_via_supabase_rpc() -> None:
     """
     Supabase Python SDK로 DDL 실행.
     Supabase는 일반적으로 DDL을 RPC로 직접 실행할 수 없으므로,
-    schema.sql 내용을 출력하여 Supabase SQL Editor에 붙여넣기 안내.
+    schema.sql 내용을 파일로 저장하여 Supabase SQL Editor에 붙여넣기 안내.
     """
     sql = SCHEMA_FILE.read_text(encoding="utf-8")
-    logger.info("=== Supabase SQL Editor에 아래 SQL을 붙여넣기 하세요 ===")
-    print(sql)
-    logger.info("=== 위 SQL을 Supabase Dashboard > SQL Editor에서 실행하세요 ===")
+    out_file = BASE_DIR / "schema_to_run.sql"
+    out_file.write_text(sql, encoding="utf-8")
+    logger.info("=== schema_to_run.sql 생성 완료 ===")
+    logger.info("Supabase Dashboard > SQL Editor 에서 아래 파일 내용을 실행하세요:")
+    logger.info("  %s", out_file)
 
 
 def main() -> None:

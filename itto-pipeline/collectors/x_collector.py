@@ -18,7 +18,7 @@ MAX_ITEMS_PER_KW = 50
 class XCollector(BaseCollector):
     name = "x"
     target_table = "x_posts"
-    keyword_group = "japan_female"
+    keyword_group = "korean_lifestyle"
     on_conflict_col = "post_id"
 
     def collect(self, keywords: list[str]) -> list[dict]:
@@ -42,6 +42,10 @@ class XCollector(BaseCollector):
                     continue
 
                 for item in client.dataset(run["defaultDatasetId"]).iterate_items():
+                    # X 차단 응답 스킵
+                    if item.get("noResults") or not item.get("id"):
+                        logger.warning("[x] kw=%s: noResults or missing id — X may be blocking", kw)
+                        continue
                     rows.append(
                         {
                             "post_id": str(item.get("id", "")),
@@ -75,8 +79,9 @@ def main() -> None:
         logger.info("[dry-run] keywords: %s", keywords)
         rows = collector.collect(keywords[:1])  # 1개만 테스트
         logger.info("[dry-run] %d rows collected", len(rows))
+        import sys
         for r in rows[:3]:
-            print(r)
+            sys.stdout.buffer.write((str(r)[:200] + "\n").encode("utf-8", errors="replace"))
     else:
         result = collector.run()
         logger.info("Result: %s", result)

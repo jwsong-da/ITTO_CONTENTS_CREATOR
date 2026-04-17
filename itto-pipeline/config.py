@@ -24,6 +24,7 @@ class Settings:
     APIFY_TOKEN: str = os.environ.get("APIFY_TOKEN", "")
     APIFY_X_ACTOR_ID: str = os.environ.get("APIFY_X_ACTOR_ID", "")
     APIFY_IG_ACTOR_ID: str = os.environ.get("APIFY_IG_ACTOR_ID", "")
+    APIFY_TIKTOK_ACTOR_ID: str = os.environ.get("APIFY_TIKTOK_ACTOR_ID", "clockworks/free-tiktok-scraper")
     OPENAI_API_KEY: str = os.environ.get("OPENAI_API_KEY", "")
     SLACK_WEBHOOK_URL: str = os.environ.get("SLACK_WEBHOOK_URL", "")
     ADMIN_USERNAME: str = os.environ.get("ADMIN_USERNAME", "admin")
@@ -63,6 +64,11 @@ FALLBACK_KEYWORDS: dict[str, list[str]] = {
     "anchor": ["韓国人彼氏"],
     "korean_lifestyle": ["韓国グルメ", "韓国コスメ", "韓国ファッション", "韓流ドラマ", "K-POP", "韓国人彼氏"],
     "japan_female": ["恋愛", "片思い", "結婚", "婚活", "可愛い", "ダイエット", "美容"],
+    "tiktok_hashtags": [
+        "#韓国コスメ", "#韓国ファッション", "#韓国好きな人と繋がりたい",
+        "#韓国カップル", "#韓国ライフスタイル", "#オルチャン",
+        "#韓国旅行", "#推し活", "#한일커플",
+    ],
     "competitor": ["@ittodayo", "@korea_trip_jp"],
 }
 

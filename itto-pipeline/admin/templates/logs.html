@@ -1,34 +1,37 @@
 {% extends "base.html" %}
 {% block content %}
-<h2 class="text-xl font-bold mb-4">収集ログ</h2>
+<h2 class="text-xl font-bold mb-4" data-ja="収集ログ" data-ko="수집 로그">収集ログ</h2>
 
 <form method="get" action="/logs" class="flex gap-3 mb-4 items-end">
     <div>
-        <label class="block text-xs mb-1">コレクター</label>
-        <input type="text" name="collector" value="{{ collector | e }}" placeholder="rss" class="border rounded px-2 py-1 text-sm w-32">
+        <label class="block text-xs mb-1" data-ja="コレクター" data-ko="수집기">コレクター</label>
+        <input type="text" name="collector" value="{{ collector | e }}" placeholder="rss"
+               class="border rounded px-2 py-1 text-sm w-32">
     </div>
     <div>
-        <label class="block text-xs mb-1">状態</label>
+        <label class="block text-xs mb-1" data-ja="状態" data-ko="상태">状態</label>
         <select name="status" class="border rounded px-2 py-1 text-sm">
-            <option value="">全て</option>
+            <option value="" data-ja="全て" data-ko="전체">全て</option>
             <option value="success" {{ 'selected' if status == 'success' }}>success</option>
             <option value="failed" {{ 'selected' if status == 'failed' }}>failed</option>
         </select>
     </div>
-    <button type="submit" class="bg-gray-600 text-white px-3 py-1 rounded text-sm">絞り込み</button>
-    <a href="/logs/summary" class="text-sm text-indigo-600 hover:underline ml-4">週次サマリー</a>
+    <button type="submit" class="bg-gray-600 text-white px-3 py-1 rounded text-sm"
+            data-ja="絞り込み" data-ko="필터">絞り込み</button>
+    <a href="/logs/summary" class="text-sm text-indigo-600 hover:underline ml-4"
+       data-ja="週次サマリー" data-ko="주간 요약">週次サマリー</a>
 </form>
 
 <div class="bg-white rounded shadow overflow-x-auto">
     <table class="w-full text-sm">
         <thead><tr class="text-left text-xs text-gray-500 border-b">
-            <th class="px-3 py-2">コレクター</th>
-            <th class="px-3 py-2">状態</th>
-            <th class="px-3 py-2">保存</th>
-            <th class="px-3 py-2">スキップ</th>
-            <th class="px-3 py-2">所要(秒)</th>
-            <th class="px-3 py-2">開始日時</th>
-            <th class="px-3 py-2">エラー</th>
+            <th class="px-3 py-2" data-ja="コレクター" data-ko="수집기">コレクター</th>
+            <th class="px-3 py-2" data-ja="状態" data-ko="상태">状態</th>
+            <th class="px-3 py-2" data-ja="保存" data-ko="저장">保存</th>
+            <th class="px-3 py-2" data-ja="スキップ" data-ko="스킵">スキップ</th>
+            <th class="px-3 py-2" data-ja="所要(秒)" data-ko="소요(초)">所要(秒)</th>
+            <th class="px-3 py-2" data-ja="開始日時" data-ko="시작 일시">開始日時</th>
+            <th class="px-3 py-2" data-ja="エラー" data-ko="에러">エラー</th>
         </tr></thead>
         <tbody>
         {% for log in logs %}

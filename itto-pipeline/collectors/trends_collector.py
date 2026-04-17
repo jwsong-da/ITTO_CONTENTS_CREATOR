@@ -7,6 +7,7 @@ ITTO Pipeline — Google Trends 収集器 (pytrends).
 import logging
 import time
 import argparse
+from datetime import date
 
 import pandas as pd
 from pytrends.request import TrendReq
@@ -21,7 +22,7 @@ class TrendsCollector(BaseCollector):
     name = "trends"
     target_table = "trends"
     keyword_group = "korean_lifestyle"
-    on_conflict_col = "keyword"          # DB unique: (keyword, collected_at::date)
+    on_conflict_col = "keyword"          # DB unique: (keyword, collected_date)
 
     ANCHOR: str = "韓国人彼氏"
     REGION: str = "JP"
@@ -88,6 +89,7 @@ class TrendsCollector(BaseCollector):
                         "region": self.REGION,
                         "score": score,
                         "related": related_list,
+                        "collected_date": date.today().isoformat(),
                     }
                 )
 

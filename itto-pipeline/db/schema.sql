@@ -85,7 +85,8 @@ create table if not exists trends (
     score int,
     related jsonb,
     collected_at timestamptz default now(),
-    unique (keyword, (collected_at::date))
+    collected_date date not null default current_date,
+    unique (keyword, collected_date)
 );
 create index if not exists idx_trends_collected on trends(collected_at desc);
 
@@ -168,7 +169,24 @@ create table if not exists youtube_api_keys (
 );
 create index if not exists idx_youtube_keys_active on youtube_api_keys(is_active, used_today);
 
--- 13. admin_login_attempts (DB-based rate-limit)
+-- 13. tiktok_posts
+create table if not exists tiktok_posts (
+    id uuid primary key default gen_random_uuid(),
+    video_id text unique not null,
+    author text,
+    caption text,
+    views bigint default 0,
+    likes int default 0,
+    comments_count int default 0,
+    shares int default 0,
+    url text,
+    posted_at timestamptz,
+    keyword text,
+    created_at timestamptz default now()
+);
+create index if not exists idx_tiktok_posts_keyword_posted on tiktok_posts(keyword, posted_at desc);
+
+-- 14. admin_login_attempts (DB-based rate-limit)
 create table if not exists admin_login_attempts (
     ip text primary key,
     attempts int default 0,
@@ -189,6 +207,20 @@ insert into admin_keywords (group_name, keyword, priority) values
 ('korean_lifestyle', '韓流ドラマ', 85),
 ('korean_lifestyle', 'K-POP', 80),
 ('korean_lifestyle', '韓国人彼氏', 100)
+on conflict (group_name, keyword) do nothing;
+
+-- Seed: tiktok_hashtags keywords (TikTok ハッシュタグ専用; # prefix 付き)
+insert into admin_keywords (group_name, keyword, priority) values
+('tiktok_hashtags', '#韓国コスメ', 95),
+('tiktok_hashtags', '#韓国ファッション', 90),
+('tiktok_hashtags', '#韓国好きな人と繋がりたい', 85),
+('tiktok_hashtags', '#韓国ライフスタイル', 85),
+('tiktok_hashtags', '#韓国カップル', 90),
+('tiktok_hashtags', '#韓国好き', 80),
+('tiktok_hashtags', '#オルチャン', 80),
+('tiktok_hashtags', '#韓国旅行', 75),
+('tiktok_hashtags', '#推し活', 70),
+('tiktok_hashtags', '#한일커플', 95)
 on conflict (group_name, keyword) do nothing;
 
 -- Seed: japan_female keywords

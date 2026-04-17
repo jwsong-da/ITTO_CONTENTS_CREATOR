@@ -167,8 +167,9 @@ def main() -> None:
         keywords = collector.load_keywords()
         rows = collector.collect(keywords)
         logger.info("[dry-run] %d rows collected", len(rows))
+        import sys
         for r in rows[:3]:
-            print(r)
+            sys.stdout.buffer.write((str(r)[:200] + "\n").encode("utf-8", errors="replace"))
     else:
         result = collector.run()
         logger.info("Result: %s", result)

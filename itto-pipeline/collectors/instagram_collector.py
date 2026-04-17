@@ -26,11 +26,22 @@ class InstagramCollector(BaseCollector):
         """キーワードをハッシュタグ形式に変換 (#除去)."""
         return keyword.lstrip("#")
 
+    def _is_valid_hashtag(self, tag: str) -> bool:
+        """Apify Instagram actor が受け付けるハッシュタグか検証.
+        禁止文字: ! ? . , : ; - + = * & % $ # @ / ~ ^ | < > ( ) [ ] { } " ' ` スペース
+        """
+        import re
+        return bool(re.match(r'^[^!?.,:;\-+=*&%$#@/~^|<>()\[\]{}"\'`\s]+$', tag))
+
     def collect(self, keywords: list[str]) -> list[dict]:
         client = ApifyClient(settings.APIFY_TOKEN)
         rows: list[dict] = []
 
-        hashtags = [self._to_hashtag(kw) for kw in keywords]
+        all_tags = [self._to_hashtag(kw) for kw in keywords]
+        hashtags = [t for t in all_tags if self._is_valid_hashtag(t)]
+        skipped = [t for t in all_tags if not self._is_valid_hashtag(t)]
+        if skipped:
+            logger.warning("[instagram] skipping invalid hashtags: %s", skipped)
 
         try:
             run_input = {
@@ -85,8 +96,9 @@ def main() -> None:
         logger.info("[dry-run] keywords: %s", keywords)
         rows = collector.collect(keywords[:3])
         logger.info("[dry-run] %d rows collected", len(rows))
+        import sys
         for r in rows[:3]:
-            print(r)
+            sys.stdout.buffer.write((str(r)[:200] + "\n").encode("utf-8", errors="replace"))
     else:
         result = collector.run()
         logger.info("Result: %s", result)
